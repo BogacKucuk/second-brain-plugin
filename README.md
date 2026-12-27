@@ -8,14 +8,14 @@ Proje repolarına da hiçbir şey yazılmaz.
 
 ## Kurulum
 
-Claude Code'a bu reponun linkini ver ve şunu söyle:
+Claude Code'a şunu söyle:
 
-> Bu eklentiyi kur ve bu iş için bana bir second brain oluştur.
+> https://github.com/BogacKucuk/second-brain-plugin adresindeki eklentiyi kur ve bu iş için bana bir second brain oluştur.
 
 Elle kurmak istersen:
 
 ```sh
-claude plugin install second-brain --marketplace <bu reponun adresi>
+claude plugin install second-brain --marketplace https://github.com/BogacKucuk/second-brain-plugin
 ```
 
 Sonra yeni bir oturum açıp "second brain kur" de. Kurulum workspace klasörünü, brain'in yerini, not dilini ve hangi
