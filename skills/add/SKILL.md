@@ -11,7 +11,9 @@ description: Second brain'e bilgi, karar, standart veya ders kaydeder ya da var 
 3. **Yerini seç** ve `index.md`'ye bak. Aynı konuda not varsa onu güncelle, yenisini açma.
 4. **Onayı kontrol et.** Kullanıcı kaydetmeni istediyse veya sorduğunda onayladıysa yaz. İş sırasında "bizde bu hep
    böyledir" demesi tek başına onay değildir: ne yazacağını göster ve sor. Brain onun adına konuşur, neyin kalıcı
-   olduğuna o karar verir. Eskimiş bir gerçeği düzeltmek için onay gerekmez.
+   olduğuna o karar verir. Kodda gördüğün bir düzen için de önce sor: kullanıcı "evet, standardımız" derse `onaylandı`
+   yaz; yalnızca kaydetmeni isterse `doğrulanmadı` yaz ve gördüğün dosyaları `kaynak` alanına ekle. Eskimiş bir gerçeği
+   düzeltmek için onay gerekmez.
 5. **Çelişki varsa** yeni bilgi ile eski notu yan yana göster ve hangisinin geçerli olduğunu sor. Sessizce ezme.
 6. **Yaz**, sonra `index.md` ve `log.md`'yi güncelle.
 7. Hangi dosyaların değiştiğini bir iki satırla bildir.

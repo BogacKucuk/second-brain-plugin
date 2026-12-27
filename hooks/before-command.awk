@@ -15,10 +15,15 @@ function writes_files(c) {
 
 END {
   command = json_str(input, "command")
-  if (!writes_files(command)) exit
+  writes = writes_files(command)
+  if (!writes && !reads_something(command)) exit
 
   load_registry(ENVIRON["REGISTRY"])
   cwd = json_str(input, "cwd")
+  session = session_key(input)
+  note_command_reads(command, cwd, session)
+
+  if (!writes) exit
   entry = find_entry(cwd)
   if (!entry) exit
 
@@ -28,7 +33,5 @@ END {
   sub(/^.*\//, "", name)
   if (is_under(cwd, brain) || index(command, name)) exit
 
-  session = json_str(input, "session_id")
-  gsub(/[^A-Za-z0-9_-]/, "", session)
   if (session != "") print brain > (ENVIRON["STATE_DIR"] "/changed-" session)
 }

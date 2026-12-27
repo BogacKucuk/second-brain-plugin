@@ -1,6 +1,6 @@
 {
   "name": "second-brain",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Her iş için yerel, çalıştıkça gelişen bir second brain kurar: projeler arası kararları, standartları ve sistem haritasını tutar, yeni öğrenileni kaydetmeyi hatırlatır.",
   "author": { "name": "second-brain" },
   "license": "MIT",

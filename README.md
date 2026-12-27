@@ -36,7 +36,9 @@ Oturumu workspace klasöründe veya bir projenin içinde aç. Gerisi kendiliğin
 
 - **Oturum başında** agent, bu işin brain'indeki index'i görür. Sayfaları yalnızca gerekince okur.
 - **Bir standart söylediğinde** ("bizde batch'ler hep 1000'erli işlenir") agent iş biterken onu kaydetmeyi önerir.
-- **Bir projede ilk kez çalışınca** o projenin sayfası oluşur.
+- **Bir projeyi inceletince** ("şu iki batch'i analiz et") hiçbir dosya değişmese de aynı kontrol yapılır. Agent kodda
+  tekrar eden bir düzen görürse bunun standardın olup olmadığını sorar; sen onaylamadan kaydetmez.
+- **Bir projede ilk kez çalışınca** o projenin sayfası oluşur. Kilitli projenin sayfası da brain'e yazılır, projeye değil.
 - **Kilitli projede** dosya düzenleme reddedilir. "Bu projeyi kilitle" veya "kilidi kaldır" demen yeter.
 
 Söyleyebileceğin başka şeyler: "bunu brain'e kaydet", "hangi servis kimi çağırıyor", "bu projeye CLAUDE.md oluştur",
@@ -62,19 +64,32 @@ seçilir, kayıtlı olmayan klasörlerde eklenti sessiz kalır.
   brain'i de okuyabilir. Kesin gizlilik gerekiyorsa ayrı kullanıcı hesabı kullan.
 - **Kayıt kontrolü soruyu garanti eder, cevabı değil.** Agent bir standardı sıradan bir ayrıntı sanabilir. Önemliyse
   "bunu brain'e kaydet" de.
+- **İnceleme, okunan dosya sayısından anlaşılır.** En az üç ayrı proje dosyası okununca kontrol gelir; bir iki dosyalık
+  soruda gelmez, agent küçük bir soru için üç dosya açarsa fazladan gelebilir. Aynı dosyalar yeniden sorulmaz, üç yeni
+  dosya okunursa kontrol bir kez daha gelir. Yalnızca arama sonucunda görülen veya `@dosya` ile eklenen dosyalar
+  sayılmaz. Terminalden okunanlar komutun kalıbından tahmin edilir.
 - **Ek süre ve token harcar.** Denemelerde aynı iş eklentiyle yaklaşık iki kat uzun sürdü. Farkın bir kısmı onay turu ve
-  her projenin ilk sayfası; sayfa bir kez açılır, bitişteki kontrol ise dosya değişen her turda çalışır.
+  her projenin ilk sayfası; sayfa bir kez açılır, bitişteki kontrol ise dosya değişen her turda ve üç yeni dosya okunan
+  incelemelerde çalışır.
 - macOS'ta denenmedi. Windows'ta (Git Bash), Debian'da ve Alpine'da betik testleri geçti.
 
 ## Güncelleme ve kaldırma
 
+Güncelleme (ilk komut sürüm listesini yeniler, atlanırsa yeni sürüm görünmez):
+
 ```sh
+claude plugin marketplace update second-brain
 claude plugin update second-brain@second-brain
+```
+
+Sonra yeni oturum aç. Kapatma ve kaldırma:
+
+```sh
 claude plugin disable second-brain@second-brain
 claude plugin uninstall second-brain@second-brain
 ```
 
-Üçü de notlarına dokunmaz. Tamamen kaldırmak için ayrıca `~/.claude/second-brain/` klasörünü ve `settings.json`
+Hiçbiri notlarına dokunmaz. Tamamen kaldırmak için ayrıca `~/.claude/second-brain/` klasörünü ve `settings.json`
 içindeki brain yolunu sil. Brain klasörünü tutup tutmamak sana kalmış.
 
 ## Geliştirme

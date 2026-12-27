@@ -1,5 +1,5 @@
 {
-  "description": "Oturum başında index'i verir, kilitli projeleri korur, iş biterken kayıt kontrolü yaptırır.",
+  "description": "Oturum başında index'i verir, kilitli projeleri korur, iş biterken (dosya değiştiyse veya proje incelendiyse) kayıt kontrolü yaptırır.",
   "hooks": {
     "SessionStart": [
       {
@@ -20,6 +20,14 @@
         "matcher": "Bash|PowerShell",
         "hooks": [
           { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/before-command.sh\"", "timeout": 20 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/after-read.sh\"", "async": true, "timeout": 20 }
         ]
       }
     ],

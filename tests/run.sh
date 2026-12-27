@@ -20,6 +20,11 @@ start() { printf '{"session_id":"s1","cwd":"%s","hook_event_name":"SessionStart"
 edit() { printf '{"session_id":"%s","cwd":"%s","tool_name":"Write","tool_input":{"file_path":"%s","content":"x \\"file_path\\":\\"/baska\\" y"}}' "${2:-s1}" "$(js "$T")" "$(js "$1")" | sh "$ROOT/hooks/before-edit.sh" 2>&1; }
 cmd() { printf '{"session_id":"%s","cwd":"%s","tool_name":"Bash","tool_input":{"command":"%s"}}' "$2" "$(js "${3:-$A}")" "$1" | sh "$ROOT/hooks/before-command.sh" 2>&1; }
 marks() { cmd "$1" m1 "$2"; [ -f "$T/data/changed-m1" ] && echo evet || echo hayır; rm -f "$T/data/changed-m1"; }
+# Okunan dosyayı ve içeriğini hook'a Claude Code'un gönderdiği sırayla verir.
+read_file() { printf '{"session_id":"%s","cwd":"%s","tool_name":"Read","tool_input":{"file_path":"%s"},"tool_response":{"file":{"filePath":"x","content":"\\"file_path\\":\\"/baska\\""}}}' "$1" "$(js "$T")" "$(js "$2")" | sh "$ROOT/hooks/after-read.sh" 2>&1; }
+reads() { s=$1; shift; for f in "$@"; do read_file "$s" "$f"; done; }
+# Komutun kaç ayrı proje dosyası okuduğunun sayıldığını yazar.
+counted() { rm -f "$T/data/read-c1"; cmd "$1" c1 "$2"; [ -f "$T/data/read-c1" ] && sort -u "$T/data/read-c1" | wc -l | tr -d ' ' || echo 0; }
 stop() { printf '{"session_id":"%s","cwd":"%s","stop_hook_active":%s,"last_assistant_message":"bitti"}' "$1" "$(js "$T")" "$2" | sh "$ROOT/hooks/on-stop.sh" 2>&1; }
 init() { sh "$ROOT/scripts/brain-init.sh" "$@" 2>&1; }
 
@@ -111,6 +116,61 @@ done
 has "brain'e yazan komut işaret bırakmaz" "$(marks "echo x >> second-brain/log.md")" hayır
 has "brain klasöründeyken işaret bırakmaz" "$(marks "echo x >> log.md" "$A/second-brain")" hayır
 has "kayıtsız klasörde işaret bırakmaz" "$(marks "echo x > a" "$T/disari")" hayır
+
+# İnceleme kontrolü
+has "okuma hook'u agent'ı bekletmez" "$(grep after-read "$ROOT/hooks/hooks.json")" '"async": true'
+reads i1 "$A/kredi/a.py" "$A/kredi/b.py" "$A/kredi/c.py"; out=$(stop i1 false)
+has "inceleme oturumu durdurur" "$out" '"decision":"block"'; has "inceleme metni gelir" "$out" "incelendi, değiştirilmedi"
+has "incelemede brain yolu doğru" "$out" "$A/second-brain"; hasnt "incelemede yer tutucu yok" "$out" "{{"
+empty "aynı inceleme için ikinci kez durdurmaz" "$(stop i1 false)"
+reads i1 "$A/kredi/c.py" "$A/kredi/a.py" "$A/kredi/b.py"; empty "aynı dosyaları yeniden okumak durdurmaz" "$(stop i1 false)"
+reads i1 "$A/kredi/d.py" "$A/kredi/e.py"; empty "iki yeni dosya durdurmaz" "$(stop i1 false)"
+reads i1 "$A/kredi/f.py"; has "üçüncü yeni dosyada yeniden durdurur" "$(stop i1 false)" '"decision":"block"'
+reads i2 "$A/kredi/a.py"; empty "tek dosyalık soru durdurmaz" "$(stop i2 false)"
+reads i2 "$A/kredi/a.py" "$A/kredi/a.py" "$A/kredi/a.py"; empty "aynı dosyayı çok okumak durdurmaz" "$(stop i2 false)"
+reads i2 "$A/kredi/b.py" "$A/kredi/c.py"; has "turlara yayılan inceleme durdurur" "$(stop i2 false)" '"decision":"block"'
+printf '%s\n' "$A/core" >> "$A/second-brain/locked-projects.txt"
+reads i3 "$A/core/a.py" "$A/core/b.py" "$A/core/c.py"; has "kilitli proje incelemesi durdurur" "$(stop i3 false)" "incelendi, değiştirilmedi"
+reads i4 "$A/second-brain/index.md" "$A/second-brain/log.md" "$A/second-brain/projects/system-map.md" "$A/second-brain/CLAUDE.md"; empty "yalnızca brain okumak durdurmaz" "$(stop i4 false)"
+reads i5 "$T/disari/a.py" "$T/disari/b.py" "$T/disari/c.py"; empty "kayıtsız klasörü okumak durdurmaz" "$(stop i5 false)"
+[ -f "$T/data/read-i5" ] && no "kayıtsız klasörde iz bırakmaz" || ok
+reads i6 "$A/kredi/a.py" "$A/kredi/b.py" "$B/second-brain/../servis/a.py" "$B/servis/b.py"; empty "iki işin dosyaları toplanmaz" "$(stop i6 false)"
+reads i7 "$A/kredi/a.py" "$A/kredi/b.py" "$A/kredi/c.py"; edit "$A/kredi/a.py" i7 > /dev/null
+out=$(stop i7 false); has "dosya değişen turda eski metin gelir" "$out" "proje dosyası değişti"; hasnt "iki kontrol birleşmez" "$out" "incelendi, değiştirilmedi"
+empty "değişiklik kontrolünden sonra inceleme sorulmaz" "$(stop i7 false)"
+reads i8 "$A/kredi/a.py" "$A/kredi/b.py" "$A/kredi/c.py"; empty "kontrol turunda inceleme durdurmaz" "$(stop i8 true)"
+empty "kontrol turunda okunanlar sonraki tura taşınmaz" "$(stop i8 false)"
+reads i9 "$A/kredi/a.py" "$A/kredi/b.py" "$A/kredi/c.py"; empty "başka oturumun okuması etkilemez" "$(stop i10 false)"
+
+# Terminalden okuma: beklenen sayı, sonra komut
+while IFS='|' read -r want c; do
+  c=$(printf '%s' "$c" | sed 's/¦/|/g'); got=$(counted "$c")
+  [ "$got" = "$want" ] && ok || no "komutta $want dosya sayılır: $c" "sayılan: $got"
+done <<'EOF'
+1|cat kredi/a.py
+3|cat kredi/a.py kredi/b.py; head -40 kredi/c.py
+3|cd kredi && for f in README.md a.py b.py; do echo \"== $f\"; cat -n \"$f\"; done
+4|for f in kredi/{a.py,b.py} core/{a.py,b.py}; do cat \"$f\"; done
+3|for d in kredi core; do for f in $d/*.py; do cat $f; done; done
+3|find kredi -name '*.py' ¦ xargs cat
+3|find kredi -name '*.py' -exec cat {} +
+2|sed -n '1,20p' kredi/a.py && tail -5 kredi/b.py 2>/dev/null
+2|Get-Content kredi/a.py,kredi/b.py
+1|cat second-brain/index.md second-brain/log.md kredi/a.py
+0|cat second-brain/*.md; cd second-brain && cat index.md log.md projects/system-map.md
+0|B=$PWD/second-brain; cat $B/index.md $B/log.md $B/CLAUDE.md
+0|ls kredi/*.py ¦ head -20
+0|grep -rn foo kredi/a.py kredi/b.py kredi/c.py ¦ head -5
+0|for f in a.py b.py c.py; do echo $f; done
+0|python -m unittest kredi/test_a.py 2>&1 ¦ tail -5
+0|cat > kredi/a.py <<'X'\ncat b.py c.py d.py\nX
+0|sed -i 's/a/b/' kredi/a.py kredi/b.py kredi/c.py
+EOF
+has "boşluklu mutlak yol" "$(counted "cd \\\"$A/kredi\\\" && cat a.py \\\"$A/core/b.py\\\"")" 2
+has "kayıtsız klasörde komut sayılmaz" "$(counted "cat a.py b.py c.py" "$T/disari")" 0
+has "başka klasöre geçen komut sayılmaz" "$(counted "cd \\\"$T/disari\\\" && cat a.py b.py c.py")" 0
+rm -f "$T/data"/read-*; cmd "for f in kredi/a.py kredi/b.py core/c.py; do cat \$f; done" i11
+has "terminalden inceleme durdurur" "$(stop i11 false)" "incelendi, değiştirilmedi"
 
 echo "$pass geçti, $fail kaldı"
 [ "$fail" = 0 ]

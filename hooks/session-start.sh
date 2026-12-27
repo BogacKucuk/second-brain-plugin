@@ -8,8 +8,8 @@ found=$(awk -f "$HOOKS_DIR/lib.awk" -f "$HOOKS_DIR/session-start.awk")
 workspace=$(printf '%s\n' "$found" | sed -n 1p)
 brain=$(printf '%s\n' "$found" | sed -n 2p)
 
-# Yarım kalmış oturumların eski işaretlerini temizle.
-[ -d "$STATE_DIR" ] && find "$STATE_DIR" -name 'changed-*' -mtime +7 -exec rm -f {} + 2>/dev/null
+# Eski oturumların işaretlerini ve okuma kayıtlarını temizle.
+[ -d "$STATE_DIR" ] && find "$STATE_DIR" \( -name 'changed-*' -o -name 'read-*' \) -mtime +7 -exec rm -f {} + 2>/dev/null
 
 if [ ! -f "$brain/index.md" ]; then
   echo "Second brain: bu workspace ($workspace) için kayıtlı brain bulunamadı: $brain"

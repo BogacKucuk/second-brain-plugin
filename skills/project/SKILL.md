@@ -1,6 +1,6 @@
 ---
 name: project
-description: Second brain'deki proje sayfalarını, sistem haritasını ve proje kilitlerini yönetir; istenirse projeye CLAUDE.md hazırlar. Bir projede ilk kez çalışıp sayfası olmadığında, kullanıcı "bu projeyi tanıt", "brain'e proje ekle", "hangi servis kimi çağırıyor", "bu projeyi kilitle", "kilidi kaldır", "bu projeye CLAUDE.md oluştur" dediğinde veya iki proje arasında yeni bir çağrı eklediğinde kullan.
+description: Second brain'deki proje sayfalarını, sistem haritasını ve proje kilitlerini yönetir; istenirse projeye CLAUDE.md hazırlar. Bir projede ilk kez çalışıp veya projeyi inceleyip sayfası olmadığını gördüğünde, kullanıcı "bu projeyi tanıt", "brain'e proje ekle", "hangi servis kimi çağırıyor", "bu projeyi kilitle", "kilidi kaldır", "bu projeye CLAUDE.md oluştur" dediğinde veya iki proje arasında yeni bir çağrı eklediğinde kullan.
 ---
 
 # Projeler, harita ve kilit

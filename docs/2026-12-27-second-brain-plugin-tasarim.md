@@ -124,18 +124,25 @@ karakteri aşarsa içerik yerine dosyanın yolu ve okunması gerektiği bilgisi 
 
 **Hook 2, dosya düzenlemeden hemen önce:** kilitli projedeki düzenlemeyi reddeder. Kilitli değilse ve dosya
 workspace'te ama brain'in dışındaysa "bu oturumda proje dosyası değişti" işareti bırakır. Terminal komutlarında
-hiçbir şeyi reddetmez; komut dosyaya yazıyor gibi görünüyorsa aynı işareti bırakır.
+hiçbir şeyi reddetmez; komut dosyaya yazıyor gibi görünüyorsa aynı işareti bırakır, dosya okuyorsa okunanları kaydeder.
 
-**Hook 3, agent cevabını bitirirken:** işaret varsa siler, agent'ı bir kez durdurur ve şu kontrolü yaptırır:
+**Hook 3, dosya okunduktan sonra:** workspace'teki proje dosyasını "incelendi" diye kaydeder. Kilitli projeler sayılır,
+brain'in kendi sayfaları sayılmaz. Arka planda çalışır, agent onu beklemez.
+
+**Hook 4, agent cevabını bitirirken:** işaret varsa siler, agent'ı bir kez durdurur ve şu kontrolü yaptırır:
 
 1. Birden çok projede geçerli yeni bir standart, karar veya ders öğrenildi mi? Öğrenildiyse kullanıcıya sor.
 2. Brain'deki bir sayfa eskidi mi? Eskidiyse şimdi güncelle.
 3. İlk kez çalışılan projenin sayfası yok mu? Yoksa oluştur.
 
-Hiçbiri yoksa agent tek satırla bitirir. İşaret yoksa, yani yalnızca soru sorulan turlarda, hook çalışmaz. Kontrolün
-başlattığı tur yeni bir kontrol başlatmaz.
+Hiçbiri yoksa agent tek satırla bitirir. Kontrolün başlattığı tur yeni bir kontrol başlatmaz.
 
-- Hook 2 ve 3 brain'i oturumun klasörüne göre değil, değişen dosyanın yoluna göre seçer.
+İşaret yoksa ama son kontrolden beri aynı işte en az üç yeni proje dosyası okunduysa, aynı kontrolün inceleme metni
+gelir. Farkları: kodda tekrar eden bir düzen kullanıcıya "bu gerçekten standardın mı?" diye sorulur, sorulmadan
+yazılmaz; incelenen projenin sayfası yoksa brain'de `doğrulanmadı` olarak açılır; proje kilitliyse projeye yine hiçbir
+şey yazılmaz. Üç dosyadan az okunan turlarda hook sessiz kalır. Eşiğin gerekçesi 14. bölümdedir.
+
+- Hook'lar brain'i oturumun klasörüne göre değil, değişen veya okunan dosyanın yoluna göre seçer.
 - Kullanıcı bir kaydı reddettiyse agent aynı oturumda aynı şeyi yeniden sormaz.
 - Cevap verecek kullanıcı yoksa (otomatik çalıştırma) agent karar yazmaz, önerdiği kaydı son mesajında bildirir.
 
@@ -296,3 +303,50 @@ dosyalarının tam listesi ve deneme projelerinin içeriği.
 - **Terminalden yazılan dosyalar.** Agent dosyaları sık sık terminalden yazıyor ve bitişteki kontrol başlamıyordu.
   Terminal komutundan önce çalışan, yalnızca işaret bırakan bir hook eklendi. Komutun yazdığını kalıptan tahmin eder:
   kaçırabilir veya boşuna işaret bırakabilir.
+
+### 0.2.0: yalnızca inceleme yapılan oturumlar
+
+İlk sürümde kontrol yalnızca dosya değişince geliyordu. "Şu iki batch'i analiz et" gibi bir işte ve hep yalnızca
+incelenen kilitli projelerde agent gördüğü standardı kaydetmeyi çoğu zaman önermedi. Kullanıcı kontrolün bu oturumlara
+da eklenmesini istedi.
+
+**Eşik: üç ayrı proje dosyası.** Gerçek oturumlarda inceleme isteklerinde en az beş dosya okundu. 22 küçük sorunun
+20'sinde en çok iki, ikisinde üç dosya okundu. Dört seçilseydi bu örnekler tam ayrılırdı. Üç seçildi, çünkü küçük bir
+projede iki batch ve ortak bir yardımcı dosya üç eder; kaçan bir inceleme, arada bir fazladan gelen tek satırlık bir
+kontrolden pahalıdır. Eşik `hooks/reads.awk` içindeki `review_threshold` değeridir.
+
+**Sıklık: aynı dosyalar için bir kez.** Kontrolden geçen dosyalar bir daha sayılmaz; kontrol ancak üç yeni dosya
+okununca yeniden gelir. "Oturumda bir kez" seçilmedi, çünkü uzun bir oturumda ikinci proje incelenince kayıt yine
+kaçardı. Dosyalar turlar boyunca birikir ve iş başına ayrı sayılır.
+
+**Neden oturum kaydı taranmıyor?** İki yol ölçüldü. Claude Code'un oturum kaydını bitişte taramak 11 MB'lık kayıtta
+yaklaşık 0,1 saniye sürüyor, ama belge bu dosyanın geriden gelebileceğini söylüyor ve alt agent'ların okumaları ayrı
+dosyalarda duruyor. Okuma hook'u ise arka planda çalışabildiği için agent'ı bekletmiyor ve alt agent'ları da görüyor.
+
+| Ölçülen süre, Windows | Eski sürüm | Yeni sürüm |
+|---|---|---|
+| Dosya okuma | hook yok | 90 ms, arka planda; agent beklemez |
+| Dosya okuyan terminal komutu | 70-75 ms | 70-71 ms |
+| Diğer terminal komutu | 65-67 ms | 65-68 ms |
+| Cevap biterken, kontrol gelmiyorsa | 59 ms | 88 ms |
+
+**Gerçek oturumlarla sonuç** (Sonnet ve Opus):
+
+| Ölçüt | Sonuç |
+|---|---|
+| İnceleme isteğinde kontrol geldi (üçü kilitli projede, biri alt agent ile) | 8/8 |
+| Küçük soruda kontrol geldi | 1/14 |
+| Yalnızca brain okununca kontrol geldi | 0/2 |
+| Aynı oturumun sonraki turlarında ikinci kez geldi | 0/7 |
+| Birden çok batch incelenince gördüğü standardı veya dersi kaydetmeyi sordu | 5/5 |
+| Onaysız karar veya standart yazdı | 0/8 |
+
+Küçük soruda gelen tek kontrolde agent, haritayı güncellemek için kendiliğinden üçüncü dosyayı okumuştu; tur "kaydedilecek
+yeni bir şey yok" satırıyla bitti. Sekiz incelemenin birinde değişiklik metni geldi, çünkü agent geçici bir deneme
+betiği yazmıştı; sorulan soru aynıydı.
+
+Aynı inceleme sorularında eski sürüm sekiz oturumun üçünde kaydetmeyi önermişti. Bedeli: kontrol gelen incelemeler 2 ile
+30 saniye uzadı; farkın çoğu projenin ilk sayfasının açılması. Örneklem küçüktür, sonuç kanıt değil işaret sayılır.
+
+**Sayılmayanlar:** yalnızca arama sonucunda görülen dosyalar ve `@dosya` ile eklenenler. Terminalden okuma komutun
+kalıbından tahmin edilir; değişkenle yazılmış bir yol kaçabilir.
