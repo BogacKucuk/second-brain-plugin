@@ -1,0 +1,2 @@
+# Yalnızca okunacak projeler. Satır başına bir klasör yolu yazılır.
+# Claude Code'un dosya düzenleme araçları bu klasörlerde reddedilir. Kilidi kaldırmak için satırı sil.

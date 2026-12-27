@@ -1,0 +1,7 @@
+- **Okuma:** İşin aşağıdaki index'te geçen bir konuya veya projeye dokunuyorsa kod yazmadan önce o sayfayı oku. Yalnızca ilgili sayfayı oku.
+- **Doğrulama:** Brain ile kod çelişirse kod geçerlidir. `doğrulanmadı` yazan bilgiyi kullanmadan önce kodda kontrol et.
+- **Güncelleme:** İşin bir sayfayı eskitiyorsa sayfayı aynı iş içinde güncelle, istenmesini bekleme.
+- **Sorma:** Yeni bir ortak karar veya standart kaydetmeden ve var olandan sapmadan önce kullanıcıya sor. Kullanıcının bir standardı sana söylemesi kaydetme onayı değildir: işi bitir, son mesajında ne yazacağını gösterip sor.
+- **Yazma:** Brain'e yazarken `second-brain:add`, proje sayfası, harita ve kilit için `second-brain:project` skill'ini kullan.
+- **Sınır:** Yalnızca yukarıdaki brain'i kullan. Erişebildiğin başka brain klasörleri başka işlere aittir; kullanıcı istemeden okuma ve yazma.
+- **Repolar:** Kullanıcı istemeden proje repolarına brain ile ilgili dosya veya satır ekleme.

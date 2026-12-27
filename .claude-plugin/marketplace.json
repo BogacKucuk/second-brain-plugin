@@ -1,0 +1,12 @@
+{
+  "name": "second-brain",
+  "description": "Second brain eklentisinin kataloğu.",
+  "owner": { "name": "second-brain" },
+  "plugins": [
+    {
+      "name": "second-brain",
+      "source": "./",
+      "description": "Her iş için yerel, çalıştıkça gelişen bir second brain."
+    }
+  ]
+}
