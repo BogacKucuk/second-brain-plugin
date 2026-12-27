@@ -75,7 +75,8 @@ seçilir, kayıtlı olmayan klasörlerde eklenti sessiz kalır.
 
 ## Güncelleme ve kaldırma
 
-Güncelleme (ilk komut sürüm listesini yeniler, atlanırsa yeni sürüm görünmez):
+Güncelleme. İlk komut sürüm listesini yeniler. Çoğu zaman gerekmez, ama kurulumdan hemen sonra ikinci komut tek başına
+yeni sürümü görmeyebilir:
 
 ```sh
 claude plugin marketplace update second-brain

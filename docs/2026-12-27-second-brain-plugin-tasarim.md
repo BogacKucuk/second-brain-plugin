@@ -225,7 +225,7 @@ Bunlar dokümandan alınmıştı. Beşi de Windows'ta, Claude Code 2.1.358 ile d
 
 | Varsayım | Tutmasaydı | Sonuç |
 |---|---|---|
-| Aynı repo hem plugin hem marketplace olabilir | Plugin `plugins/second-brain/` altına taşınır | Tuttu. Yerel klasörden kuruldu, güncellendi ve kaldırıldı. GitHub linkinden de kuruldu; linkten güncelleme denenmedi |
+| Aynı repo hem plugin hem marketplace olabilir | Plugin `plugins/second-brain/` altına taşınır | Tuttu. Yerel klasörden kuruldu, güncellendi ve kaldırıldı. GitHub linkinden de kuruldu ve 0.1.0'dan 0.2.0'a güncellendi |
 | Bitiş hook'u agent'ı bir kez durdurup devam ettirir, döngüye girmez | Hook durdurmak yerine yalnızca ek bilgi verir | Tuttu. Bir kez durdurdu, döngü olmadı |
 | Oturum başı hook'unun çıktısı agent'a ulaşır, 8.000 karakter sığar | Sınır küçültülür | Tuttu. Yaklaşık 7.500 karakter baştan sona ulaştı |
 | Hook betikleri Windows'ta Git Bash ile çalışır | Windows için ayrı PowerShell komutu eklenir | Tuttu |
